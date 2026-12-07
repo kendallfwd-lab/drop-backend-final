@@ -1,0 +1,106 @@
+{
+  "name": "Drop Zone - Notificar resolución de datos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dropzone/data-rights-resolved",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "rights-webhook",
+      "name": "Webhook resolución de datos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "rights-secret",
+              "leftValue": "={{$json.headers['x-dropzone-hook-secret']}}",
+              "rightValue": "={{$vars.DROPZONE_DATA_RIGHTS_SECRET}}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "rights-secret-check",
+      "name": "Validar secreto",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$vars.DROPZONE_FROM_EMAIL}}",
+        "toEmail": "={{$json.body.email}}",
+        "subject": "={{\"Actualización de tu solicitud Drop Zone\"}}",
+        "emailFormat": "html",
+        "html": "={{'<p>El equipo de Drop Zone actualizó tu solicitud de '+$json.body.requestType+'.</p><p>Estado: '+$json.body.status+'.</p><p>Si tenés dudas, contactá al soporte de la tienda.</p>'}}",
+        "options": {}
+      },
+      "id": "rights-email",
+      "name": "Notificar al solicitante",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        500,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook resolución de datos": {
+      "main": [
+        [
+          {
+            "node": "Validar secreto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar secreto": {
+      "main": [
+        [
+          {
+            "node": "Notificar al solicitante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Costa_Rica"
+  },
+  "versionId": "dz-rights-notice-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,148 @@
+{
+  "name": "Drop Zone - Alerta diaria de inventario bajo",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "todos-los-días-a-las-8",
+      "name": "Todos los días a las 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$vars.DROPZONE_API_URL}/api/automation/low-stock",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-dropzone-automation-key",
+              "value": "={{$vars.DROPZONE_N8N_KEY}}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "consultar-productos-bajos",
+      "name": "Consultar productos bajos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "lowstock-count",
+              "leftValue": "={{$json.count}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "¿hay-productos-para-reponer?",
+      "name": "¿Hay productos para reponer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$vars.DROPZONE_FROM_EMAIL}}",
+        "toEmail": "={{$vars.DROPZONE_OPS_EMAIL}}",
+        "subject": "Drop Zone: productos por reponer",
+        "emailFormat": "html",
+        "html": "={{'<h2>Inventario bajo</h2><p>Revise los productos marcados en el panel Drop Zone.</p><pre>'+JSON.stringify($json.items,null,2)+'</pre>'}}",
+        "options": {}
+      },
+      "id": "enviar-alerta-a-operaciones",
+      "name": "Enviar alerta a operaciones",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        760,
+        -80
+      ]
+    }
+  ],
+  "connections": {
+    "Todos los días a las 8": {
+      "main": [
+        [
+          {
+            "node": "Consultar productos bajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar productos bajos": {
+      "main": [
+        [
+          {
+            "node": "¿Hay productos para reponer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay productos para reponer?": {
+      "main": [
+        [
+          {
+            "node": "Enviar alerta a operaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Costa_Rica"
+  },
+  "versionId": "dz-inventory-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

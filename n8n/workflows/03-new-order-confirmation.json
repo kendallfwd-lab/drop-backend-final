@@ -1,0 +1,106 @@
+{
+  "name": "Drop Zone - Confirmación de nuevo pedido",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dropzone/order-created",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-pedido-nuevo",
+      "name": "Webhook pedido nuevo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hook-secret",
+              "leftValue": "={{$json.headers['x-dropzone-hook-secret']}}",
+              "rightValue": "={{$vars.DROPZONE_ORDER_HOOK_SECRET}}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "validate-webhook-secret",
+      "name": "Validar secreto de webhook",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$vars.DROPZONE_FROM_EMAIL}}",
+        "toEmail": "={{$json.body.order.customerEmail}}",
+        "subject": "=Pedido {{$json.body.order.code}} recibido",
+        "emailFormat": "html",
+        "html": "<h2>Gracias por tu pedido, {{$json.body.order.customerName}}</h2><p>Recibimos el pedido {{$json.body.order.code}} por ₡{{$json.body.order.totalCRC}}.</p><p>El estado actual es {{$json.body.order.status}}. El equipo te contactará para coordinar la entrega.</p>",
+        "options": {}
+      },
+      "id": "enviar-confirmación-al-cliente",
+      "name": "Enviar confirmación al cliente",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook pedido nuevo": {
+      "main": [
+        [
+          {
+            "node": "Validar secreto de webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar secreto de webhook": {
+      "main": [
+        [
+          {
+            "node": "Enviar confirmación al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Costa_Rica"
+  },
+  "versionId": "dz-order-confirm-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

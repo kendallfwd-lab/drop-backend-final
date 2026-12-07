@@ -1,0 +1,178 @@
+{
+  "name": "Drop Zone - Recepción segura de eventos operativos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dropzone/events",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "dropzone-events-webhook",
+      "name": "Recibir evento de Drop Zone",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "dropzone-events-v1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "events-hook-secret",
+              "leftValue": "={{$json.headers['x-dropzone-hook-secret']}}",
+              "rightValue": "={{$vars.DROPZONE_EVENTS_HOOK_SECRET}}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "validate-events-secret",
+      "name": "Validar secreto del evento",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "allowed-event",
+              "leftValue": "={{typeof $json.body.eventId === 'string' && $json.body.eventId.length > 0 && ['shipment.status_changed','shipment.incident_reported','marketing.creative_approved','marketing.publication_scheduled','marketing.publication_cancelled'].includes($json.body.eventType)}}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "validate-event-payload",
+      "name": "Validar tipo e identificador",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, -80]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{JSON.stringify({accepted:true,eventId:$json.body.eventId})}}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "ack-event",
+      "name": "Confirmar recepción",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, -160]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"accepted\":false,\"message\":\"Evento no permitido\"}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "reject-event",
+      "name": "Rechazar evento no permitido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"accepted\":false,\"message\":\"No autorizado\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "reject-secret",
+      "name": "Rechazar secreto inválido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [480, 120]
+    }
+  ],
+  "connections": {
+    "Recibir evento de Drop Zone": {
+      "main": [
+        [
+          {
+            "node": "Validar secreto del evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar secreto del evento": {
+      "main": [
+        [
+          {
+            "node": "Validar tipo e identificador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar secreto inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar tipo e identificador": {
+      "main": [
+        [
+          {
+            "node": "Confirmar recepción",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar evento no permitido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Costa_Rica"
+  },
+  "versionId": "dz-outbox-events-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

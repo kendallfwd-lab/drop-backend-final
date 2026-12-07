@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Variables y credenciales locales
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs y archivos de ejecución
+*.log
+.runtime-logs/
+.runtime-state/
+.artifacts/
+
+# Archivos temporales del entorno local
+.activate.json
+.login.json
+.promo.json
+.tmp-cookies.txt
+
+# Cobertura y resultados de pruebas
+coverage/
+test-results/

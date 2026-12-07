@@ -1,0 +1,104 @@
+{
+  "name": "Drop Zone - Resumen diario de ventas",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "id": "todos-los-días-a-las-7-pm",
+      "name": "Todos los días a las 7 pm",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$vars.DROPZONE_API_URL}/api/automation/daily-summary",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-dropzone-automation-key",
+              "value": "={{$vars.DROPZONE_N8N_KEY}}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "consultar-resumen-diario",
+      "name": "Consultar resumen diario",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$vars.DROPZONE_FROM_EMAIL}}",
+        "toEmail": "={{$vars.DROPZONE_OPS_EMAIL}}",
+        "subject": "Drop Zone: resumen diario",
+        "emailFormat": "html",
+        "html": "<h2>Resumen de ventas de {{$json.date}}</h2><p>Ingresos: ₡{{$json.revenue}}</p><p>Pedidos: {{$json.ordersCount}}</p><p>Pendientes: {{$json.pending}}</p><p>Ver detalle en el panel Drop Zone.</p>",
+        "options": {}
+      },
+      "id": "enviar-resumen-a-operaciones",
+      "name": "Enviar resumen a operaciones",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        500,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Todos los días a las 7 pm": {
+      "main": [
+        [
+          {
+            "node": "Consultar resumen diario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar resumen diario": {
+      "main": [
+        [
+          {
+            "node": "Enviar resumen a operaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Costa_Rica"
+  },
+  "versionId": "dz-sales-daily-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

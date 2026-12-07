@@ -1,0 +1,8 @@
+import jwt from 'jsonwebtoken';
+import { pool } from '../db.js';
+import { hasRole } from '../services/authorization.js';
+export function signSession(user){return jwt.sign({sub:String(user.id),role:user.role},process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRES_IN||'8h',issuer:'drop-zone-admin'});}
+export function setSessionCookie(res,token){res.cookie('dz_admin_session',token,{httpOnly:true,secure:process.env.COOKIE_SECURE==='true'||process.env.NODE_ENV==='production',sameSite:process.env.NODE_ENV==='production'?'none':'lax',path:'/',maxAge:8*60*60*1000});}
+export function clearSessionCookie(res){res.clearCookie('dz_admin_session',{httpOnly:true,secure:process.env.COOKIE_SECURE==='true'||process.env.NODE_ENV==='production',sameSite:process.env.NODE_ENV==='production'?'none':'lax',path:'/'});}
+export async function requireAuth(req,res,next){try{const token=req.cookies?.dz_admin_session;if(!token)return res.status(401).json({message:'Iniciá sesión para continuar.'});const claims=jwt.verify(token,process.env.JWT_SECRET,{issuer:'drop-zone-admin'});const [rows]=await pool.execute('SELECT id,role,enabled FROM users WHERE id=? LIMIT 1',[claims.sub]);if(!rows[0]||!rows[0].enabled)return res.status(401).json({message:'La cuenta no está habilitada.'});req.user={sub:String(rows[0].id),role:rows[0].role};next()}catch(error){if(error.name==='JsonWebTokenError'||error.name==='TokenExpiredError')return res.status(401).json({message:'Tu sesión expiró. Iniciá sesión de nuevo.'});next(error)}}
+export function requireRoles(...roles){return(req,res,next)=>hasRole(req.user,roles)?next():res.status(403).json({message:'Tu rol no tiene permiso para realizar esta acción.'})}
