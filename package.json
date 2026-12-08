@@ -29,6 +29,7 @@
     "schema:integration": "node scripts/apply-integration-schema.js && node scripts/migrate-logistics.js && node scripts/migrate-marketing.js",
     "test:integration": "node scripts/run-integration-tests.js",
     "seed:promotions": "node scripts/seed-promotions.js",
+    "seed:interactive-promotions": "node scripts/seed-interactive-promotions.js",
     "create-admin": "node scripts/create-admin.js",
     "stack:dev": "node scripts/stack/dev-stack.mjs",
     "stack:verify": "node scripts/stack/verify-stack.mjs",

@@ -10,7 +10,31 @@ try{
   for(const [index,p] of catalog.products.entries()){
     const id=String(p.id||slug(p.name));const sku=`DZ-${slug(p.name).toUpperCase().slice(0,25)}`;
     await db.execute('INSERT INTO products(id,name,category,price_crc,cost_crc,image,description,featured,display_order) VALUES(?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE name=VALUES(name),category=VALUES(category),price_crc=VALUES(price_crc),image=VALUES(image),description=VALUES(description),featured=VALUES(featured),display_order=VALUES(display_order)',[id,p.name,p.category||'Tecnología',Number(p.priceCRC||0),Number(p.costCRC||0),p.image||null,p.shortDescription||'',Boolean(p.featured),Number(p.displayOrder||index)]);
-    await db.execute('INSERT INTO inventory_items(product_id,sku,quantity,min_stock,counted) VALUES(?,?,0,3,0) ON DUPLICATE KEY UPDATE sku=VALUES(sku)',[id,sku]);
+     const selectionOptions = {
+       detailImage: p.detailImage || p.image || null,
+       heroImage: p.heroImage || null,
+       imageAlt: p.imageAlt || p.name,
+       referenceFeatures: Array.isArray(p.referenceFeatures) ? p.referenceFeatures : [],
+       specSourceUrl: p.specSourceUrl || null,
+       specSourceLinks: Array.isArray(p.specSourceLinks) ? p.specSourceLinks : [],
+       specSourceBrand: p.specSourceBrand || null,
+       specReferenceTitle: p.specReferenceTitle || null,
+       specReferenceNotice: p.specReferenceNotice || null,
+       availability: p.availability || 'Consultar',
+       models: Array.isArray(p.models) ? p.models : [],
+       modelLabel: p.modelLabel || 'Modelo',
+       variantLabel: p.variantLabel || 'OpciÃ³n',
+       variantInquiryLabel: p.variantInquiryLabel || null,
+       inquiryProductName: p.inquiryProductName || null,
+       configurable: Boolean(p.configurable),
+       colorConfigurable: Boolean(p.colorConfigurable),
+       colors: Array.isArray(p.colors) ? p.colors : [],
+       showVariantPrices: Boolean(p.showVariantPrices),
+       configuratorEyebrow: p.configuratorEyebrow || null,
+       configuratorTitle: p.configuratorTitle || null,
+     };
+     await db.execute('UPDATE products SET gallery=?,variants=?,selection_options=?,features=? WHERE id=?',[JSON.stringify(Array.isArray(p.gallery)?p.gallery:[]),JSON.stringify(Array.isArray(p.variants)?p.variants:[]),JSON.stringify(selectionOptions),JSON.stringify(Array.isArray(p.features)?p.features:[]),id]);
+     await db.execute('INSERT INTO inventory_items(product_id,sku,quantity,min_stock,counted) VALUES(?,?,0,3,0) ON DUPLICATE KEY UPDATE sku=VALUES(sku)',[id,sku]);
   }
   await db.commit();console.log(`Catálogo sincronizado: ${catalog.products.length} productos. El inventario permanece sin conteo hasta que ingresés existencias.`);
 }catch(e){await db.rollback();throw e}finally{await db.end()}
