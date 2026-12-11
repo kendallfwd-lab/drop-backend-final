@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+  <rect width="1400" height="850" fill="#f5f7fb"/>
+  <text x="70" y="70" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#111827">Drop Zone CR · Identidad y relaciones</text>
+  <text x="70" y="105" font-family="Arial,sans-serif" font-size="18" fill="#64748b">Flujo de cuentas, recuperación, pedidos y comprobantes</text>
+
+  <g font-family="Arial,sans-serif">
+    <rect x="70" y="170" width="330" height="220" rx="18" fill="#172554"/>
+    <text x="100" y="215" font-size="26" font-weight="700" fill="white">USERS</text>
+    <text x="100" y="255" font-size="18" fill="#dbeafe">id · name · email</text>
+    <text x="100" y="285" font-size="18" fill="#dbeafe">password_hash · role</text>
+    <text x="100" y="315" font-size="18" fill="#dbeafe">enabled · email_verified_at</text>
+    <text x="100" y="345" font-size="18" fill="#dbeafe">sesión del cliente o admin</text>
+
+    <rect x="540" y="170" width="330" height="220" rx="18" fill="#4c1d95"/>
+    <text x="570" y="215" font-size="26" font-weight="700" fill="white">ACCOUNT_TOKENS</text>
+    <text x="570" y="255" font-size="18" fill="#ede9fe">user_id · purpose</text>
+    <text x="570" y="285" font-size="18" fill="#ede9fe">token_hash</text>
+    <text x="570" y="315" font-size="18" fill="#ede9fe">expires_at · used_at</text>
+    <text x="570" y="345" font-size="18" fill="#ede9fe">código de recuperación</text>
+
+    <rect x="1010" y="170" width="330" height="220" rx="18" fill="#075985"/>
+    <text x="1040" y="215" font-size="26" font-weight="700" fill="white">CUSTOMERS</text>
+    <text x="1040" y="255" font-size="18" fill="#e0f2fe">id · name · email</text>
+    <text x="1040" y="285" font-size="18" fill="#e0f2fe">phone</text>
+    <text x="1040" y="315" font-size="18" fill="#e0f2fe">datos comerciales</text>
+
+    <rect x="270" y="560" width="330" height="200" rx="18" fill="#166534"/>
+    <text x="300" y="605" font-size="26" font-weight="700" fill="white">ORDERS</text>
+    <text x="300" y="645" font-size="18" fill="#dcfce7">id · code · customer_id</text>
+    <text x="300" y="675" font-size="18" fill="#dcfce7">status · total_crc</text>
+    <text x="300" y="705" font-size="18" fill="#dcfce7">productos y cantidades</text>
+
+    <rect x="800" y="560" width="330" height="200" rx="18" fill="#9a3412"/>
+    <text x="830" y="605" font-size="26" font-weight="700" fill="white">INVOICES</text>
+    <text x="830" y="645" font-size="18" fill="#ffedd5">invoice_number · order_id</text>
+    <text x="830" y="675" font-size="18" fill="#ffedd5">customer_id · payment_status</text>
+    <text x="830" y="705" font-size="18" fill="#ffedd5">total_crc · documentos</text>
+  </g>
+
+  <g stroke="#64748b" stroke-width="4" fill="none" marker-end="url(#arrow)">
+    <path d="M400 280 H540"/>
+    <path d="M400 350 C650 470 900 470 1010 280"/>
+    <path d="M1010 330 C850 470 600 470 435 560"/>
+    <path d="M1170 390 C1170 500 1080 530 965 560"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <text x="440" y="260" font-family="Arial,sans-serif" font-size="17" fill="#475569">genera códigos</text>
+  <text x="690" y="455" font-family="Arial,sans-serif" font-size="17" fill="#475569">cuenta comercial</text>
+  <text x="585" y="535" font-family="Arial,sans-serif" font-size="17" fill="#475569">realiza</text>
+  <text x="1115" y="500" font-family="Arial,sans-serif" font-size="17" fill="#475569">genera</text>
+</svg>

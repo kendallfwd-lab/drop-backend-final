@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { pool } from './db.js';
 import authRouter from './routes/auth.js';
+import customerAuthRouter from './routes/customerAuth.js';
 import adminRouter from './routes/admin.js';
 import privacyRouter from './routes/privacy.js';
 import storefrontRouter from './routes/storefront.js';
@@ -48,7 +49,7 @@ app.use('/api/privacy/requests',rateLimit({windowMs:60*60*1000,limit:5,standardH
 app.use('/api/privacy/consent',rateLimit({windowMs:60*60*1000,limit:20,standardHeaders:true,legacyHeaders:false}));
 app.use('/api/store/orders',rateLimit({windowMs:60*60*1000,limit:20,standardHeaders:true,legacyHeaders:false}));
 app.use('/api/store/tracking',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false,message:{message:'Demasiadas consultas. Esperá unos minutos e intentá de nuevo.'}}));
-app.use('/api/auth',authRouter);app.use('/api/admin/assistant',assistantRouter);app.use('/api/admin',adminRouter);
+app.use('/api/auth',authRouter);app.use('/api/customer',customerAuthRouter);app.use('/api/admin/assistant',assistantRouter);app.use('/api/admin',adminRouter);
 app.use('/api/admin/marketing',marketingRouter);
 app.use('/api/privacy',privacyRouter);
 app.use('/api/store',storefrontRouter);

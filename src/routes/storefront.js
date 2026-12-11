@@ -126,11 +126,12 @@ router.post('/orders', async (req, res, next) => {
     const trackingToken = await issueTrackingAccess(connection, id);
     const version = process.env.PRIVACY_POLICY_VERSION || '2026-11-draft';
     for (const [type, accepted] of [['privacy', true], ['terms', true], ['marketing', Boolean(marketingAccepted)]]) await connection.execute('INSERT INTO data_consents(customer_email,consent_type,policy_version,accepted,source) VALUES(?,?,?,?,?)', [email, type, version, accepted, 'storefront-checkout']);
-    await connection.execute('INSERT INTO audit_logs(user_id,action,entity_type,entity_id,details) VALUES(NULL,\'CREATE\',\'order\',?,?)',[id,JSON.stringify({code,source:'storefront',itemCount:orderItems.length,totalCRC:total,inventoryReserved:true})]);
+    const invoice = await ensureInternalOrderInvoice(connection, { id, customerId, customerName: name, customerEmail: email, customerPhoneSnapshot: String(phone || '').trim() || null, totalCRC: total });
+    await connection.execute('INSERT INTO audit_logs(user_id,action,entity_type,entity_id,details) VALUES(NULL,\'CREATE\',\'order\',?,?)',[id,JSON.stringify({code,source:'storefront',itemCount:orderItems.length,totalCRC:total,inventoryReserved:true,invoiceNumber:invoice.invoiceNumber})]);
     await connection.commit();
     const webhook = process.env.N8N_ORDER_WEBHOOK_URL;
     if (webhook && process.env.N8N_ORDER_WEBHOOK_SECRET) fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-dropzone-hook-secret': process.env.N8N_ORDER_WEBHOOK_SECRET, 'x-dropzone-event-id': id, 'idempotency-key': id }, body: JSON.stringify({ event: 'order.created', order: { id, code, totalCRC: total, status: 'Pendiente', customerName: name, customerEmail: email, items: orderItems.map(line => ({ name: line.product.name, quantity: line.quantity })) } }), signal: AbortSignal.timeout(5000) }).catch(() => console.error('No se pudo notificar el evento de pedido a n8n.'));
-    res.status(201).json({ id, code, totalCRC: total, status: 'Pendiente', logisticsStatus: 'PENDING_PREPARATION', trackingToken });
+    res.status(201).json({ id, code, invoiceNumber: invoice.invoiceNumber, totalCRC: total, status: 'Pendiente', paymentStatus: 'Pendiente', logisticsStatus: 'PENDING_PREPARATION', trackingToken });
   } catch (error) {
     await connection.rollback();
     if (error.code === 'ER_DUP_ENTRY') { const [[replay]] = await pool.execute('SELECT o.id,o.code,o.total_crc AS totalCRC,o.status,k.request_hash AS requestHash FROM order_idempotency k JOIN orders o ON o.id=k.order_id WHERE k.idempotency_key=?', [idempotencyKey]); if (replay) { if(replay.requestHash&&replay.requestHash!==requestHash)return res.status(409).json({message:'La clave de idempotencia ya se utilizó para otro pedido.'}); const trackingToken = await issueTrackingAccess(pool, replay.id); return res.json({ ...replay, trackingToken, replayed: true }); } }
