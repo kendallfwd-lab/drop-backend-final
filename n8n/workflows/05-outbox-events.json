@@ -27,8 +27,8 @@
           "conditions": [
             {
               "id": "events-hook-secret",
-              "leftValue": "={{$json.headers['x-dropzone-hook-secret']}}",
-              "rightValue": "={{$vars.DROPZONE_EVENTS_HOOK_SECRET}}",
+              "leftValue": "={{$json.headers['x-dropzone-events-secret'] || $json.headers['x-dropzone-hook-secret']}}",
+              "rightValue": "={{$env.DROPZONE_EVENTS_HOOK_SECRET}}",
               "operator": {
                 "type": "string",
                 "operation": "equals"

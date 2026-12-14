@@ -1,5 +1,6 @@
 {
   "name": "Drop Zone - Confirmación de nuevo pedido",
+  "id": "DTeT6SX6hKmleeZ5",
   "nodes": [
     {
       "parameters": {
@@ -15,7 +16,8 @@
       "position": [
         0,
         0
-      ]
+      ],
+      "webhookId": "b36317e8-7c52-4285-abcb-bf50a507a872"
     },
     {
       "parameters": {
@@ -30,7 +32,7 @@
             {
               "id": "hook-secret",
               "leftValue": "={{$json.headers['x-dropzone-hook-secret']}}",
-              "rightValue": "={{$vars.DROPZONE_ORDER_HOOK_SECRET}}",
+              "rightValue": "={{$env.DROPZONE_ORDER_HOOK_SECRET}}",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -51,7 +53,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{$vars.DROPZONE_FROM_EMAIL}}",
+        "fromEmail": "={{$env.DROPZONE_FROM_EMAIL}}",
         "toEmail": "={{$json.body.order.customerEmail}}",
         "subject": "=Pedido {{$json.body.order.code}} recibido",
         "emailFormat": "html",
@@ -60,6 +62,12 @@
       },
       "id": "enviar-confirmación-al-cliente",
       "name": "Enviar confirmación al cliente",
+      "credentials": {
+        "smtp": {
+          "id": "6jOpx6PTe2pgfTWQ",
+          "name": "SMTP account"
+        }
+      },
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [

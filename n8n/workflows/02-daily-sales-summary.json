@@ -25,13 +25,13 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{$vars.DROPZONE_API_URL}/api/automation/daily-summary",
+      "url": "={{$env.DROPZONE_API_URL}/api/automation/daily-summary",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "x-dropzone-automation-key",
-              "value": "={{$vars.DROPZONE_N8N_KEY}}"
+              "value": "={{$env.DROPZONE_N8N_KEY}}"
             }
           ]
         },
@@ -50,8 +50,8 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{$vars.DROPZONE_FROM_EMAIL}}",
-        "toEmail": "={{$vars.DROPZONE_OPS_EMAIL}}",
+        "fromEmail": "={{$env.DROPZONE_FROM_EMAIL}}",
+        "toEmail": "={{$env.DROPZONE_OPS_EMAIL}}",
         "subject": "Drop Zone: resumen diario",
         "emailFormat": "html",
         "html": "<h2>Resumen de ventas de {{$json.date}}</h2><p>Ingresos: ₡{{$json.revenue}}</p><p>Pedidos: {{$json.ordersCount}}</p><p>Pendientes: {{$json.pending}}</p><p>Ver detalle en el panel Drop Zone.</p>",

@@ -1,5 +1,6 @@
 {
   "name": "Drop Zone - Notificar resolución de datos",
+  "id": "eqQOwGrqHfWNMnXi",
   "nodes": [
     {
       "parameters": {
@@ -15,7 +16,8 @@
       "position": [
         0,
         0
-      ]
+      ],
+      "webhookId": "02ac57e9-f404-4be7-b2dd-284ec7048e90"
     },
     {
       "parameters": {
@@ -30,7 +32,7 @@
             {
               "id": "rights-secret",
               "leftValue": "={{$json.headers['x-dropzone-hook-secret']}}",
-              "rightValue": "={{$vars.DROPZONE_DATA_RIGHTS_SECRET}}",
+              "rightValue": "={{$env.DROPZONE_DATA_RIGHTS_SECRET}}",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -51,7 +53,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{$vars.DROPZONE_FROM_EMAIL}}",
+        "fromEmail": "={{$env.DROPZONE_FROM_EMAIL}}",
         "toEmail": "={{$json.body.email}}",
         "subject": "={{\"Actualización de tu solicitud Drop Zone\"}}",
         "emailFormat": "html",
@@ -60,6 +62,12 @@
       },
       "id": "rights-email",
       "name": "Notificar al solicitante",
+      "credentials": {
+        "smtp": {
+          "id": "6jOpx6PTe2pgfTWQ",
+          "name": "SMTP account"
+        }
+      },
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
